@@ -25,6 +25,19 @@ npm run dev
 
 Open <http://localhost:3000>.
 
+## Repo & hosting
+
+Source: [github.com/Petro5nackonic/gty](https://github.com/Petro5nackonic/gty).
+
+**Vercel (mobile-friendly URL)**
+
+1. Sign in at [vercel.com](https://vercel.com) with your GitHub account.
+2. **Add New Project** → import **Petro5nackonic/gty**.
+3. Framework preset: Next.js (default). Root directory: `.` Build: `npm run build`, output: handled by Next.
+4. Deploy. Vercel will assign a `*.vercel.app` URL; open it on your phone.
+
+No environment variables are required for the MVP (archive.org is called from server routes at fetch time).
+
 ## Architecture
 
 ```text
