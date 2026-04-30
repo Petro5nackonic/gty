@@ -1,26 +1,168 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surface palette (matches Figma prototype) */
+  --gty-bg: #0e0f12;
+  --gty-bg-soft: #14161a;
+  --gty-card: #1a1d22;
+  --gty-card-soft: #21242a;
+  --gty-border: #2a2d33;
+  --gty-border-soft: #1f2227;
+
+  /* Text */
+  --gty-text: #ffffff;
+  --gty-text-muted: #8b8e96;
+  --gty-text-faint: #5b5e66;
+
+  /* Round header caption row (GTY prototype — Frame near Figma node 529-9327) */
+  --gty-header-round: rgba(255, 255, 255, 0.6);
+  --gty-header-score: rgba(255, 255, 255, 0.38);
+
+  /* Header dot: played round but 0 illuminated rings (5+ yrs off); keeps a
+     faint slot visible so earlier rounds don't disappear */
+  --gty-round-miss-fill: rgba(0, 0, 0, 0.2);
+  --gty-round-miss-stroke: rgba(255, 255, 255, 0.1);
+
+  /* Accent */
+  --gty-green: #3dd08c;
+  --gty-green-dim: #2ca169;
+  --gty-green-soft: rgba(61, 208, 140, 0.16);
+
+  /* Concentric accuracy-ring palette — outer (1) → inner (4), darkest →
+     lightest. Each layer is rendered as a solid disk; successively smaller
+     disks paint over their parent so the bands appear by occlusion.
+     Tuned so even the OUTERMOST shade is clearly distinct from the dark
+     card background — the previous #1d5e3a was too close to --gty-card and
+     made the "1 ring filled" state read as "no rings filled". */
+  --gty-ring-1: #257f4d;
+  --gty-ring-2: #3aa872;
+  --gty-ring-3: #6dd1a3;
+  --gty-ring-4: #bff3da;
+
+  /* Audio scrubber gradient */
+  --gty-track: rgba(255, 255, 255, 0.16);
+  --gty-track-played: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--gty-bg);
+  --color-bg-soft: var(--gty-bg-soft);
+  --color-card: var(--gty-card);
+  --color-card-soft: var(--gty-card-soft);
+  --color-border: var(--gty-border);
+  --color-border-soft: var(--gty-border-soft);
+  --color-text: var(--gty-text);
+  --color-text-muted: var(--gty-text-muted);
+  --color-text-faint: var(--gty-text-faint);
+  --color-green: var(--gty-green);
+  --color-green-dim: var(--gty-green-dim);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--gty-bg);
+  color: var(--gty-text);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+/* Hide scrollbars on horizontal carousels but keep scrollability */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Year-wheel snap rail */
+.year-wheel-rail {
+  /* `proximity` (vs `mandatory`) lets a swipe travel multiple items before
+     settling on the nearest one — so a hard flick can scroll many years at
+     once but the rail still "sticks" to the centered year on rest. */
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+.year-wheel-rail > * {
+  scroll-snap-align: center;
+  scroll-snap-stop: normal;
+}
+
+/* Soft radial visual behind the round artwork. Designed to fade entirely
+   to transparent before reaching any edge of its container so there's no
+   visible band/seam where the element ends. */
+.gty-visuals {
+  background:
+    radial-gradient(55% 35% at 30% 18%, rgba(61, 208, 140, 0.18), transparent 70%),
+    radial-gradient(55% 35% at 78% 24%, rgba(255, 90, 90, 0.12), transparent 70%),
+    radial-gradient(60% 30% at 50% 50%, rgba(80, 60, 200, 0.14), transparent 75%);
+}
+
+@keyframes gty-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+}
+.gty-pulse {
+  animation: gty-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gty-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.gty-fade-up {
+  animation: gty-fade-up 280ms ease-out both;
+}
+
+@keyframes gty-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.gty-slide-up {
+  animation: gty-slide-up 420ms cubic-bezier(0.22, 0.83, 0.32, 1) both;
+}
+
+@keyframes gty-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.gty-pop {
+  animation: gty-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
